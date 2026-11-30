@@ -110,9 +110,21 @@ def display_country(raw_country: str) -> str:
     return country.upper()
 
 
+TECHNICAL_TITLE_WORDS_RE = re.compile(
+    r"\b(?:"
+    r"полированный|полированная|полированное|полир|полирка|пол|"
+    r"матовый|матовая|матовое|мат|"
+    r"глянцевый|глянцевая|глянцевое|глянцев|глянец|"
+    r"лаппато|лапп|карвинг|карв|структурный|структ|рельеф|"
+    r"шугар|сатин|сат|шайн|непол|рект|гран|уп|упаковка|"
+    r"рп|рм|рm|rm|рл|ркар|ркр|рлс|р|п|м|с|л|c|p|l|s|m|mr|кар|кр|лаппат|лап|gt"
+    r")\b\.?",
+    re.IGNORECASE,
+)
+
+
 def clean_title(name: str) -> str:
     title = LEADING_KIND_RE.sub("", name.strip())
-    title = re.sub(r"\bуп\.?\s*", "", title, flags=re.IGNORECASE)
     title = re.sub(
         r"\d+(?:[.,]\d+)?\s*[xх×]\s*\d+(?:[.,]\d+)?"
         r"(?:\s*[xх×]\s*\d+(?:[.,]\d+)?)?(?:\s*мм)?",
@@ -123,7 +135,28 @@ def clean_title(name: str) -> str:
     title = THICKNESS_RE.sub(" ", title)
     title = AREA_RE.sub(" ", title)
     title = FINAL_AREA_RE.sub(" ", title)
-    title = re.sub(r"\s+", " ", title).strip(" .,;:()")
+    # Remove internal product/colour codes and standalone numbers: the article
+    # is already shown separately in the right side of the header.
+    # Keep alphanumeric model names such as PO101 and UN05; remove only
+    # standalone numeric codes because the article is shown separately.
+    title = re.sub(r"\(\s*\)", " ", title)
+    title = re.sub(r"\b\d+[A-Za-zА-ЯЁа-яё]+\b", " ", title)
+    title = re.sub(r"S\d+", " ", title, flags=re.IGNORECASE)
+    title = re.sub(r"\b\d+\b", " ", title)
+    title = re.sub(r"\bBRONX\b.*", "BRONX", title, flags=re.IGNORECASE)
+    title = re.sub(r"[_/]+", " ", title)
+    title = re.sub(r"\b[A-Za-zА-ЯЁа-яё]\.", " ", title)
+    title = re.sub(r"(?<=[a-zа-яё])C(?=\s|$)", " ", title)
+    title = TECHNICAL_TITLE_WORDS_RE.sub(" ", title)
+    title = re.sub(r"\s+", " ", title).strip(" .,;:()-")
+    words = title.split()
+    if len(words) > 1:
+        words = [
+            word
+            for word in words
+            if not re.fullmatch(r"[A-Za-zА-ЯЁа-яё]{1,8}\d{1,5}", word)
+        ]
+        title = " ".join(words)
     if title.isupper():
         title = title.title()
     return title or "Плитка"
@@ -206,7 +239,7 @@ def csv_rows(source: Path) -> list[Card]:
 def write_manifest(cards: list[Card], destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.writer(handle, delimiter=";")
+        writer = csv.writer(handle, delimiter=";", lineterminator="\n")
         writer.writerow(
             [
                 "Артикул",
@@ -242,9 +275,9 @@ def draw_text(text: str, x: float, y: float) -> str:
 
 
 def render_card(card: Card, png_path: Path) -> None:
-    title_size = fitting_font_size(card.title, 30, 310, 0.65)
+    title_size = fitting_font_size(card.title, 30, 330, 0.65)
     article_text = f"арт. {card.article}"
-    article_size = fitting_font_size(article_text, 29, 245, 0.68)
+    article_size = 28
     dimensions_size = fitting_font_size(card.dimensions, 64, 274, 0.72)
     package = (
         f"{card.pieces} = {card.package_area}"
@@ -270,7 +303,7 @@ def render_card(card: Card, png_path: Path) -> None:
         "-pointsize",
         str(round(title_size)),
         "-draw",
-        draw_text(card.title, 25, 53),
+        draw_text(card.title, 25, 54),
         "-pointsize",
         str(round(article_size)),
         "-draw",
