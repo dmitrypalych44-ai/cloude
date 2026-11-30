@@ -280,7 +280,7 @@ def render_card(card: Card, png_path: Path) -> None:
     article_size = 28
     dimensions_size = fitting_font_size(card.dimensions, 64, 274, 0.72)
     package = (
-        f"{card.pieces} = {card.package_area}"
+        f"{card.pieces.replace(' ШТ', 'шт')} ={card.package_area.replace(',', '.')}"
         if card.pieces != "Н/Д" and card.package_area != "Н/Д"
         else card.package_area
     )
