@@ -1,0 +1,15 @@
+{
+  "name": "department-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D-модель отдела плитки МИКРОМАСС по схеме и фото",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}

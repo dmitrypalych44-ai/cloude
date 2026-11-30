@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отдел плитки МИКРОМАСС · 3D · Владивосток</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f3f3ef; color: #1d2a3a;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+  .panel { position: fixed; background: rgba(255,255,255,0.93); border-radius: 10px;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.12); padding: 12px 14px; font-size: 13px; line-height: 1.4; z-index: 2; }
+  #title { top: 12px; left: 12px; max-width: 390px; }
+  #title h1 { font-size: 16px; margin: 0 0 4px; }
+  #title p { margin: 0; color: #4a5a6e; }
+  #controls { top: 12px; right: 12px; max-width: 300px; }
+  #controls .views { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  button.view { border: 1px solid #c9d1dc; background: #fff; color: #1d2a3a; border-radius: 7px; padding: 6px 10px;
+    font: inherit; cursor: pointer; }
+  button.view:hover { background: #f0f4fa; }
+  button.view.active { background: #1d4f91; border-color: #1d4f91; color: #fff; }
+  #controls label { display: flex; align-items: center; gap: 8px; margin: 3px 0; cursor: pointer; user-select: none; }
+  #legend { left: 12px; bottom: 12px; max-width: 430px; }
+  #legend h2 { font-size: 13px; margin: 0 0 6px; }
+  #legend .row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.25); flex: none; }
+  #notes { right: 12px; bottom: 12px; max-width: 360px; font-size: 12px; color: #4a5a6e; }
+  #notes b { color: #1d2a3a; }
+  .hud { position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; font-size: 12px; line-height: 1.25;
+    font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.9); color: #1d2a3a;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12); text-align: center; z-index: 1; }
+  .hud.dim { color: #c62828; font-weight: 700; background: rgba(255,255,255,0.95); }
+  .hud.zone { color: #1d4f91; }
+  .hud.note { font-weight: 500; color: #333; background: rgba(255,255,255,0.75); }
+  body.nodims .dim { display: none !important; }
+  body.nolabels .zone, body.nolabels .note { display: none !important; }
+  @media (max-width: 760px) {
+    #controls { max-width: calc(100vw - 24px); top: auto; bottom: 230px; right: 12px; }
+    #legend { font-size: 12px; max-width: calc(100vw - 24px); }
+    #notes { display: none; }
+    #title { max-width: calc(100vw - 24px); }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="3D модель отдела"></canvas>
+<div id="overlays"></div>
+
+<div id="title" class="panel">
+  <h1>Отдел плитки МИКРОМАСС · 3D</h1>
+  <p>Владивосток · ПЛИТКА 10 000 · вход слева</p>
+  <p>Построено по схеме отдела (скорр. 10.09.2026) и фото.</p>
+</div>
+
+<div id="controls" class="panel">
+  <div class="views">
+    <button class="view active" data-view="overview">Общий вид</button>
+    <button class="view" data-view="plan">Сверху (план)</button>
+    <button class="view" data-view="entrance">Со стороны входа</button>
+    <button class="view" data-view="receiving">Со стороны приёмки</button>
+  </div>
+  <label><input type="checkbox" id="tg-dims" checked> Размеры (как на плане)</label>
+  <label><input type="checkbox" id="tg-labels" checked> Подписи зон</label>
+</div>
+
+<div id="legend" class="panel">
+  <h2>Условные обозначения</h2>
+  <div class="row"><span class="sw" style="background:#8b1a1a"></span>Стена с плиткой: 9,0 м (пол) + 7,0 м (настенная)</div>
+  <div class="row"><span class="sw" style="background:#bdbdbd"></span>Напольная плитка 60×60 · 300, 13,00 м</div>
+  <div class="row"><span class="sw" style="background:#ece3d0"></span>Стенд 60 полки + зеркала, 14,00 м</div>
+  <div class="row"><span class="sw" style="background:#f7f7f7"></span>Витрины 60×60 / 60×120 / 30×60 (белые и серые)</div>
+  <div class="row"><span class="sw" style="background:#eabf92"></span>Широкий формат 60×120 и настенная плитка</div>
+  <div class="row"><span class="sw" style="background:#0a16d6"></span>Невысокие стенки выбора плитки (9 шт.)</div>
+  <div class="row"><span class="sw" style="background:#9c3568"></span>Приёмка лево (справа внизу)</div>
+  <div class="row"><span class="sw" style="background:#7d7d7d"></span>Стеллажи RL: 13,2 м + 2,9 м</div>
+</div>
+
+<div id="notes" class="panel">
+  <b>Масштаб 1 : 1 по размерам плана.</b> Высоты витрин (2,2 м), стенда, стеллажей RL и синих стенок —
+  <b>допущения</b>: на плане они не проставлены полностью (см. README). Стена 3,50 м — по плану.
+</div>
+
+<script>/*__APP_JS__*/</script>
+</body>
+</html>
