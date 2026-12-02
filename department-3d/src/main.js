@@ -355,6 +355,17 @@ function buildDimensions() {
   }
 }
 
+// Номер элемента и габариты (длина × ширина × высота), над каждым блоком.
+const fmt = (v) => v.toFixed(2).replace('.', ',');
+function buildTags() {
+  L.ELEMENTS.forEach((e, i) => {
+    // Два блока: номер и габариты. Чётные/нечётные подписи разнесены по высоте, чтобы не слипались.
+    const text = `<b>${e.id}</b><br>${fmt(e.length)} × ${fmt(e.width)} × ${fmt(e.height)} м`;
+    const stagger = (i % 2) * 0.9;
+    overlay(text, [(e.x0 + e.x1) / 2, e.h + 0.3 + stagger, (e.z0 + e.z1) / 2], `tag tag-${e.kind}`);
+  });
+}
+
 function buildZoneLabels() {
   for (const z of L.ZONE_LABELS) {
     const isNote = z.pos[1] < 0.5;
@@ -373,6 +384,7 @@ buildMarkers();
 buildFlowArrow();
 buildDimensions();
 buildZoneLabels();
+buildTags();
 
 // ---------- виды камеры ----------
 const VIEWS = {
@@ -405,14 +417,17 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 const toggles = {
   dims: document.getElementById('tg-dims'),
   labels: document.getElementById('tg-labels'),
+  tags: document.getElementById('tg-tags'),
 };
 function applyToggles() {
   document.body.classList.toggle('nodims', !toggles.dims.checked);
   document.body.classList.toggle('nolabels', !toggles.labels.checked);
+  document.body.classList.toggle('notags', !toggles.tags.checked);
   dimsGroup.visible = toggles.dims.checked;
 }
 toggles.dims.addEventListener('change', applyToggles);
 toggles.labels.addEventListener('change', applyToggles);
+toggles.tags.addEventListener('change', applyToggles);
 applyToggles();
 
 flyTo('overview');

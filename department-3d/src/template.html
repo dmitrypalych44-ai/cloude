@@ -31,6 +31,15 @@
     box-shadow: 0 1px 4px rgba(0,0,0,0.12); text-align: center; z-index: 1; }
   .hud.dim { color: #c62828; font-weight: 700; background: rgba(255,255,255,0.95); }
   .hud.zone { color: #1d4f91; }
+  .hud.tag { line-height: 1.3; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.93); border: 1px solid #9fb3cc; color: #1d2a3a; }
+  .hud.tag b { color: #1d4f91; }
+  .hud.tag-wall { border-color: #8b1a1a; }
+  .hud.tag-wall b { color: #8b1a1a; }
+  .hud.tag-rack b { color: #444; }
+  .hud.tag-low b { color: #0a16d6; }
+  .hud.tag-zone { border-color: #9c3568; }
+  .hud.tag-zone b { color: #9c3568; }
+  body.notags .tag { display: none !important; }
   .hud.note { font-weight: 500; color: #333; background: rgba(255,255,255,0.75); }
   body.nodims .dim { display: none !important; }
   body.nolabels .zone, body.nolabels .note { display: none !important; }
@@ -60,7 +69,8 @@
     <button class="view" data-view="receiving">Со стороны приёмки</button>
   </div>
   <label><input type="checkbox" id="tg-dims" checked> Размеры (как на плане)</label>
-  <label><input type="checkbox" id="tg-labels" checked> Подписи зон</label>
+  <label><input type="checkbox" id="tg-labels"> Подписи зон</label>
+  <label><input type="checkbox" id="tg-tags" checked> Номера и габариты</label>
 </div>
 
 <div id="legend" class="panel">
@@ -73,6 +83,7 @@
   <div class="row"><span class="sw" style="background:#0a16d6"></span>Невысокие стенки выбора плитки (9 шт.)</div>
   <div class="row"><span class="sw" style="background:#9c3568"></span>Приёмка лево (справа внизу)</div>
   <div class="row"><span class="sw" style="background:#7d7d7d"></span>Стеллажи RL: 13,2 м + 2,9 м</div>
+  <div class="row" style="margin-top:6px;color:#4a5a6e"><b>Номера:</b>&nbsp;С — стены и витрины · СТ — стеллажи · НС — невысокие стенки · ПЗ — проектная зона.<br>Габариты: длина × ширина × высота, м.</div>
 </div>
 
 <div id="notes" class="panel">

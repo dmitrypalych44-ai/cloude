@@ -57,3 +57,23 @@ test('приёмка лево стоит в правом углу, за витр
   assert.ok(L.RECEPTION.x0 >= L.SECTIONS[2].parts[0].x0);
   assert.ok(L.RECEPTION.z0 > L.SECTIONS[2].z1);
 });
+
+test('нумерация: идентификаторы уникальны, количество по группам', () => {
+  const ids = L.ELEMENTS.map((e) => e.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const byKind = (k) => L.ELEMENTS.filter((e) => e.kind === k).length;
+  assert.equal(byKind('wall'), 11);
+  assert.equal(byKind('rack'), 8);
+  assert.equal(byKind('low'), 9);
+  assert.equal(byKind('zone'), 1);
+});
+
+test('габариты: длина ≥ ширины > 0, высота > 0; стеллажи RL в сумме 16,1 м', () => {
+  for (const e of L.ELEMENTS) {
+    assert.ok(e.length >= e.width && e.width > 0 && e.height > 0, e.id);
+  }
+  const rl = L.ELEMENTS.filter((e) => e.id.startsWith('СТ-') && Number(e.id.slice(3)) >= 3);
+  assert.ok(near(rl.reduce((s, e) => s + e.length, 0), 16.1));
+  assert.ok(near(L.ELEMENTS.find((e) => e.id === 'С-1').length, 9.0));
+  assert.ok(near(L.ELEMENTS.find((e) => e.id === 'С-2').length, 7.0));
+});

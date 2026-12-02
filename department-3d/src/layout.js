@@ -194,9 +194,51 @@ export const ZONE_LABELS = [
   { text: 'Напольная 60×60 | Широкий 60×120', pos: [9.82, 2.6, 3.0] },
   { text: 'Широкий 60×120 | Настенная 30×60', pos: [14.5, 3.1, 11.0] },
   { text: 'Настенная плитка 30×60', pos: [18.9, 2.6, 7.0] },
-  { text: 'Приёмка лево', pos: [19.3, 1.5, 15.9] },
   { text: 'Укладка (ряд 2–4 м)', pos: [6.6, 0.15, 21.0] },
   { text: 'Профиль, лента 2,44 м', pos: [14.6, 0.15, 21.0] },
   { text: 'Основной покупательский поток', pos: [1.5, 0.15, 18.0] },
   { text: 'Вход (слева)', pos: [-1.5, 0.15, 19.0] },
+];
+
+// ---------- нумерация и габариты для корректировки ----------
+// С-N — стены и витрины с плиткой; СТ-N — стеллажи (стенд и RL);
+// НС-N — невысокие стенки выбора плитки; ПЗ-N — проектная зона.
+// length — размер вдоль ряда, width — глубина (толщина), height — высота (м).
+const r2 = (v) => Math.round(v * 100) / 100;
+const element = (id, kind, name, x0, x1, z0, z1, h) => ({
+  id,
+  kind,
+  name,
+  x0,
+  x1,
+  z0,
+  z1,
+  h,
+  length: r2(Math.max(x1 - x0, z1 - z0)),
+  width: r2(Math.min(x1 - x0, z1 - z0)),
+  height: r2(h),
+});
+
+const [SEC_C, SEC_D, SEC_F] = SECTIONS;
+export const ELEMENTS = [
+  element('С-1', 'wall', 'Стена: напольная плитка (дерево)', WALL.floorPart.x0, WALL.floorPart.x1, WALL.z0, WALL.z1, HEIGHTS.wall),
+  element('С-2', 'wall', 'Стена: настенная плитка + мозаика', WALL.wallPart.x0, WALL.wallPart.x1, WALL.z0, WALL.z1, HEIGHTS.wall),
+  element('С-3', 'wall', 'Напольная плитка 60×60 · 300', FLOOR_RACK.x0, FLOOR_RACK.x1, FLOOR_RACK.z0, FLOOR_RACK.z1, HEIGHTS.display),
+  element('С-4', 'wall', 'Витрина 60×60', SEC_C.parts[0].x0, SEC_C.parts[0].x1, SEC_C.z0, SEC_C.z1, HEIGHTS.display),
+  element('С-5', 'wall', 'Рейка (серая)', SEC_C.parts[1].x0, SEC_C.parts[1].x1, SEC_C.z0, SEC_C.z1, HEIGHTS.strip),
+  element('С-6', 'wall', 'Витрина 60×120', SEC_C.parts[2].x0, SEC_C.parts[2].x1, SEC_C.z0, SEC_C.z1, HEIGHTS.display),
+  element('С-7', 'wall', 'Витрина 60×120 (широкий формат)', SEC_D.parts[0].x0, SEC_D.parts[0].x1, SEC_D.z0, SEC_D.z1, HEIGHTS.display),
+  element('С-8', 'wall', 'Рейка (серая)', SEC_D.parts[1].x0, SEC_D.parts[1].x1, SEC_D.z0, SEC_D.z1, HEIGHTS.strip),
+  element('С-9', 'wall', 'Витрина 30×60', SEC_D.parts[2].x0, SEC_D.parts[2].x1, SEC_D.z0, SEC_D.z1, HEIGHTS.display),
+  element('С-10', 'wall', 'Витрина 30×60', SEC_F.parts[0].x0, SEC_F.parts[0].x1, SEC_F.z0, SEC_F.z1, HEIGHTS.display),
+  element('С-11', 'wall', 'Витрина: 120×60, 80×80, 90×90 и др.', SEC_F.parts[1].x0, SEC_F.parts[1].x1, SEC_F.z0, SEC_F.z1, HEIGHTS.display),
+  element('СТ-1', 'rack', 'Стенд 60 полки + зеркала (левая половина)', STAND.halves[0][0], STAND.halves[0][1], STAND.z0, STAND.z1, STAND.height),
+  element('СТ-2', 'rack', 'Стенд 60 полки + зеркала (правая половина)', STAND.halves[1][0], STAND.halves[1][1], STAND.z0, STAND.z1, STAND.height),
+  ...RACK.labels.map((label, i) =>
+    element(`СТ-${i + 3}`, 'rack', `Стеллаж ${label}`, RACK.xs[i], RACK.xs[i + 1], RACK.z0, RACK.z1, RACK.heights[i]),
+  ),
+  ...BLUE.groups.flatMap((g) => BLUE.zs.map((z) => [g, z])).map(([g, z], i) =>
+    element(`НС-${i + 1}`, 'low', 'Невысокая стенка выбора плитки', g.x0, g.x1, z[0], z[1], BLUE.height),
+  ),
+  element('ПЗ-1', 'zone', 'Приёмка лево (проектная зона)', RECEPTION.x0, RECEPTION.x1, RECEPTION.z0, RECEPTION.z1, RECEPTION.height),
 ];
