@@ -32,6 +32,13 @@ CARD_WIDTH_PT = CARD_WIDTH_MM / 25.4 * 72
 CARD_HEIGHT_PT = CARD_HEIGHT_MM / 25.4 * 72
 NAVY = "#00263a"
 FONT_BOLD = "DejaVu-Sans-Bold"
+THICKNESS_OVERRIDES = {
+    "89379138": "8 ММ",
+    "89386037": "8 ММ",
+    "89420450": "8 ММ",
+    "89420454": "8 ММ",
+    "89420461": "8 ММ",
+}
 
 SIZE_RE = re.compile(
     r"(?P<first>\d+(?:[.,]\d+)?)\s*[xх×]\s*"
@@ -206,7 +213,9 @@ def make_card(row: dict[str, str]) -> Card:
     notes: list[str] = []
     if package_note:
         notes.append(package_note)
-    thickness = display_thickness(row.get("Толщина, мм", ""))
+    thickness = THICKNESS_OVERRIDES.get(article)
+    if thickness is None:
+        thickness = display_thickness(row.get("Толщина, мм", ""))
     if thickness is None:
         thickness = parse_thickness(source_name)
     if article == "89457616" and thickness == "Н/Д":
