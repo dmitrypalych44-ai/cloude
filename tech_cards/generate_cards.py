@@ -30,6 +30,12 @@ CARD_WIDTH_MM = 160
 CARD_HEIGHT_MM = 140
 CARD_WIDTH_PT = CARD_WIDTH_MM / 25.4 * 72
 CARD_HEIGHT_PT = CARD_HEIGHT_MM / 25.4 * 72
+TABLE_LEFT_X = 3
+TABLE_RIGHT_X = 607
+TABLE_DIVIDER_X = 280
+TABLE_TOP_Y = 303
+TABLE_MIDDLE_Y = 417
+TABLE_BOTTOM_Y = 532
 NAVY = "#00263a"
 FONT_BOLD = "DejaVu-Sans-Bold"
 THICKNESS_OVERRIDES = {
@@ -312,6 +318,8 @@ def render_card(card: Card, png_path: Path) -> None:
     package_size = fitting_font_size(package, 55, 274, 0.68)
     thickness_size = fitting_font_size(card.thickness, 62, 274, 0.72)
     country_size = fitting_font_size(card.country, 55, 274, 0.72)
+    left_center_x = (TABLE_LEFT_X + TABLE_DIVIDER_X) / 2
+    right_center_x = (TABLE_DIVIDER_X + TABLE_RIGHT_X) / 2
     command = [
         "convert",
         "-size",
@@ -334,61 +342,63 @@ def render_card(card: Card, png_path: Path) -> None:
         "-draw",
         draw_text(article_text, 583 - len(article_text) * article_size * 0.65, 54),
         "-fill",
+        "black",
+        "-pointsize",
+        str(round(dimensions_size)),
+        "-draw",
+        draw_text(
+            card.dimensions,
+            left_center_x - len(card.dimensions) * dimensions_size * 0.70 / 2,
+            374,
+        ),
+        "-pointsize",
+        str(round(package_size)),
+        "-draw",
+        draw_text(package, right_center_x - text_width(package, package_size) / 2, 374),
+        "-pointsize",
+        "21",
+        "-draw",
+        draw_text("РАЗМЕР ПЛИТКИ", left_center_x - text_width("РАЗМЕР ПЛИТКИ", 21) / 2, 407),
+        "-pointsize",
+        "20",
+        "-draw",
+        draw_text(
+            "КОЛИЧЕСТВО В УПАКОВКЕ",
+            right_center_x - text_width("КОЛИЧЕСТВО В УПАКОВКЕ", 20) / 2,
+            407,
+        ),
+        "-pointsize",
+        str(round(thickness_size)),
+        "-draw",
+        draw_text(card.thickness, left_center_x - text_width(card.thickness, thickness_size) / 2, 486),
+        "-pointsize",
+        str(round(country_size)),
+        "-draw",
+        draw_text(card.country, right_center_x - text_width(card.country, country_size) / 2, 486),
+        "-pointsize",
+        "20",
+        "-draw",
+        draw_text("ТОЛЩИНА ПЛИТКИ", left_center_x - text_width("ТОЛЩИНА ПЛИТКИ", 20) / 2, 520),
+        "-pointsize",
+        "18",
+        "-draw",
+        draw_text(
+            "СТРАНА-ПРОИЗВОДИТЕЛЬ",
+            right_center_x - text_width("СТРАНА-ПРОИЗВОДИТЕЛЬ", 18) / 2,
+            520,
+        ),
+        "-fill",
         "none",
         "-stroke",
         "#808080",
         "-strokewidth",
         "1",
         "-draw",
-        "rectangle 3,303 607,532",
+        f"rectangle {TABLE_LEFT_X},{TABLE_TOP_Y} {TABLE_RIGHT_X},{TABLE_BOTTOM_Y}",
         "-draw",
-        "line 304,303 304,532",
+        f"line {TABLE_DIVIDER_X},{TABLE_TOP_Y} {TABLE_DIVIDER_X},{TABLE_BOTTOM_Y}",
         "-draw",
-        "line 3,417 607,417",
-        "-stroke",
-        "none",
-        "-fill",
-        "black",
-        "-pointsize",
-        str(round(dimensions_size)),
-        "-draw",
-        draw_text(card.dimensions, 153.5 - text_width(card.dimensions, dimensions_size) / 2, 374),
-        "-pointsize",
-        str(round(package_size)),
-        "-draw",
-        draw_text(package, 455.5 - text_width(package, package_size) / 2, 374),
-        "-pointsize",
-        "21",
-        "-draw",
-        draw_text("РАЗМЕР ПЛИТКИ", 153.5 - text_width("РАЗМЕР ПЛИТКИ", 21) / 2, 407),
-        "-pointsize",
-        "20",
-        "-draw",
-        draw_text(
-            "КОЛИЧЕСТВО В УПАКОВКЕ",
-            455.5 - text_width("КОЛИЧЕСТВО В УПАКОВКЕ", 20) / 2,
-            407,
-        ),
-        "-pointsize",
-        str(round(thickness_size)),
-        "-draw",
-        draw_text(card.thickness, 153.5 - text_width(card.thickness, thickness_size) / 2, 486),
-        "-pointsize",
-        str(round(country_size)),
-        "-draw",
-        draw_text(card.country, 455.5 - text_width(card.country, country_size) / 2, 486),
-        "-pointsize",
-        "20",
-        "-draw",
-        draw_text("ТОЛЩИНА ПЛИТКИ", 153.5 - text_width("ТОЛЩИНА ПЛИТКИ", 20) / 2, 520),
-        "-pointsize",
-        "18",
-        "-draw",
-        draw_text(
-            "СТРАНА-ПРОИЗВОДИТЕЛЬ",
-            455.5 - text_width("СТРАНА-ПРОИЗВОДИТЕЛЬ", 18) / 2,
-            520,
-        ),
+        f"line {TABLE_LEFT_X},{TABLE_MIDDLE_Y} {TABLE_RIGHT_X},{TABLE_MIDDLE_Y}",
         "PNG24:" + str(png_path),
     ]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
